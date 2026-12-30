@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const API = 'https://studytrack-backend-6zb8.onrender.com/items'
+const AI = 'https://studytrack-backend-6zb8.onrender.com/extract'
 
 const css = `
 body{margin:0;background:#f1ecfb;color:#35274f;font-family:system-ui}
@@ -25,6 +26,7 @@ export default function App() {
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [items, setItems] = useState([])
+  const [status, setStatus] = useState('')
 
   const load = () =>
     fetch(API).then((r) => r.json()).then(setItems)
@@ -32,9 +34,24 @@ export default function App() {
 
   useEffect(() => { load() }, [])
 
-  const find = () => {
-    setName(note.split(/ on | by |\.|\n/)[0])
-    setDate(findDate(note))
+  const find = async () => {
+    setStatus('AI is reading...')
+    try {
+      const r = await fetch(AI, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: note }),
+      })
+      if (!r.ok) throw new Error('AI failed')
+      const data = await r.json()
+      setName(data.name)
+      setDate(data.date)
+      setStatus('Found by AI. Please check before saving.')
+    } catch {
+      setName(note.split(/ on | by |\.|\n/)[0])
+      setDate(findDate(note))
+      setStatus('AI is not available, used simple search.')
+    }
   }
   const save = async () => {
     if (!name || !date) return alert('Add name and date')
@@ -56,6 +73,7 @@ export default function App() {
       <h1>StudyTrack</h1>
       <textarea rows="4" placeholder="Paste a notice" value={note} onChange={(e) => setNote(e.target.value)} />
       <button onClick={find}>Find details</button>
+      <p>{status}</p>
       <input placeholder="Event name" value={name} onChange={(e) => setName(e.target.value)} />
       <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       <button onClick={save}>Save deadline</button>
