@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const API = 'http://127.0.0.1:8000/items'
+const API = 'https://studytrack-backend-6zb8.onrender.com/items'
 
 const css = `
 body{margin:0;background:#f1ecfb;color:#35274f;font-family:system-ui}
